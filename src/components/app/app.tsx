@@ -19,7 +19,7 @@ import {
 import { getUser } from '@slices';
 import { Preloader } from '@ui';
 import { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 
 import { useDispatch } from '../../services/store';
 
@@ -29,8 +29,6 @@ import type { Location } from 'react-router-dom';
 import '../../index.css';
 
 import styles from './app.module.css';
-
-const noop = (): void => undefined;
 
 const App = (): React.JSX.Element => {
   const dispatch = useDispatch();
@@ -74,6 +72,11 @@ const AppContent = ({
 };
 
 const RouteComponent = (): React.JSX.Element => {
+  const navigate = useNavigate();
+
+  const handleClose = (): void => {
+    void navigate(-1);
+  };
   const location = useLocation();
   const state = location.state as { background?: Location } | null;
   const background = state?.background;
@@ -149,7 +152,7 @@ const RouteComponent = (): React.JSX.Element => {
           <Route
             path="/ingredients/:id"
             element={
-              <Modal title="Детали ингредиента" onClose={noop}>
+              <Modal title="Детали ингредиента" onClose={handleClose}>
                 <IngredientDetails />
               </Modal>
             }
@@ -157,7 +160,7 @@ const RouteComponent = (): React.JSX.Element => {
           <Route
             path="/feed/:number"
             element={
-              <Modal title="Детали заказа" onClose={noop}>
+              <Modal title="Детали заказа" onClose={handleClose}>
                 <OrderInfo />
               </Modal>
             }
@@ -166,7 +169,7 @@ const RouteComponent = (): React.JSX.Element => {
             path="/profile/orders/:number"
             element={
               <ProtectedRoute>
-                <Modal title="Детали заказа" onClose={noop}>
+                <Modal title="Детали заказа" onClose={handleClose}>
                   <OrderInfo />
                 </Modal>
               </ProtectedRoute>
