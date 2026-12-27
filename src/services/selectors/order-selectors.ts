@@ -10,3 +10,6 @@ export const selectOrderLoading = (state: RootState): boolean => state.order.isL
 export const selectOrderError = (state: RootState): string | null => state.order.error;
 
 export const selectOrders = (state: RootState): TOrder[] => state.order.orders;
+
+export const selectCurrentOrder = (state: RootState): TOrder | null =>
+  state.order.currentOrder;

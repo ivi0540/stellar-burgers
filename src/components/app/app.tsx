@@ -4,6 +4,7 @@ import {
   Modal,
   IngredientDetails,
   OrderInfo,
+  OrderModal,
 } from '@components';
 import {
   ConstructorPage,
@@ -16,7 +17,7 @@ import {
   ProfileOrders,
   NotFound404,
 } from '@pages';
-import { getUser } from '@slices';
+import { getUser, getIngredients } from '@slices';
 import { Preloader } from '@ui';
 import { useEffect } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
@@ -37,6 +38,7 @@ const App = (): React.JSX.Element => {
 
   useEffect(() => {
     void dispatch(getUser());
+    void dispatch(getIngredients());
   }, [dispatch]);
 
   return (
@@ -157,21 +159,12 @@ const RouteComponent = (): React.JSX.Element => {
               </Modal>
             }
           />
-          <Route
-            path="/feed/:number"
-            element={
-              <Modal title="Детали заказа" onClose={handleClose}>
-                <OrderInfo />
-              </Modal>
-            }
-          />
+          <Route path="/feed/:number" element={<OrderModal onClose={handleClose} />} />
           <Route
             path="/profile/orders/:number"
             element={
               <ProtectedRoute>
-                <Modal title="Детали заказа" onClose={handleClose}>
-                  <OrderInfo />
-                </Modal>
+                <OrderModal onClose={handleClose} />
               </ProtectedRoute>
             }
           />

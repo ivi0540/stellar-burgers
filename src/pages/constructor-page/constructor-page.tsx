@@ -4,22 +4,15 @@ import {
   selectIngredientsLoading,
   selectIngredientsError,
 } from '@selectors';
-import { getIngredients } from '@slices';
-import { useEffect } from 'react';
 
-import { useDispatch, useSelector } from '../../services/store';
+import { useSelector } from '../../services/store';
 
 import styles from './constructor-page.module.css';
 
 export const ConstructorPage = (): React.JSX.Element => {
-  const dispatch = useDispatch();
   const ingredients = useSelector(selectIngredients);
   const isLoading = useSelector(selectIngredientsLoading);
   const error = useSelector(selectIngredientsError);
-
-  useEffect(() => {
-    void dispatch(getIngredients());
-  }, [dispatch]);
 
   if (isLoading) {
     return <p className="text text_type_main-medium">Загрузка...</p>;

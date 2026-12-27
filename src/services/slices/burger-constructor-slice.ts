@@ -21,16 +21,21 @@ const burgerConstructorSlice = createSlice({
   initialState,
   reducers: {
     // Добавить ингредиент: булка заменяет предыдущую, остальные — в конец
-    addIngredient: (state, action: PayloadAction<TIngredient>) => {
-      const item: TConstructorIngredient = {
-        ...action.payload,
-        id: createId(),
-      };
-      if (item.type === 'bun') {
-        state.bun = item;
-      } else {
-        state.ingredients.push(item);
-      }
+    addIngredient: {
+      prepare: (ingredient: TIngredient) => ({
+        payload: {
+          ...ingredient,
+          id: createId(),
+        } as TConstructorIngredient,
+      }),
+      reducer: (state, action: PayloadAction<TConstructorIngredient>) => {
+        const item = action.payload;
+        if (item.type === 'bun') {
+          state.bun = item;
+        } else {
+          state.ingredients.push(item);
+        }
+      },
     },
     // Удалить ингредиент по id (булку удалить нельзя)
     removeIngredient: (state, action: PayloadAction<string>) => {

@@ -1,4 +1,4 @@
-import { orderBurgerApi, getOrdersApi } from '@api';
+import { orderBurgerApi, getOrdersApi, getOrderByNumberApi } from '@api';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import type { TOrder } from '@utils-types';
@@ -7,6 +7,7 @@ type TOrderState = {
   order: TOrder | null;
   name: string;
   orders: TOrder[];
+  currentOrder: TOrder | null;
   isLoading: boolean;
   error: string | null;
 };
@@ -15,6 +16,7 @@ const initialState: TOrderState = {
   order: null,
   name: '',
   orders: [],
+  currentOrder: null,
   isLoading: false,
   error: null,
 };
@@ -32,6 +34,14 @@ export const getOrders = createAsyncThunk('order/getOrders', async () => {
   return res;
 });
 
+export const getOrderByNumber = createAsyncThunk(
+  'order/getOrderByNumber',
+  async (number: number) => {
+    const res = await getOrderByNumberApi(number);
+    return res.orders[0] ?? null;
+  }
+);
+
 const orderSlice = createSlice({
   name: 'order',
   initialState,
@@ -39,6 +49,9 @@ const orderSlice = createSlice({
     clearOrder: (state) => {
       state.order = null;
       state.name = '';
+    },
+    clearCurrentOrder: (state) => {
+      state.currentOrder = null;
     },
   },
   extraReducers: (builder) => {
@@ -67,9 +80,22 @@ const orderSlice = createSlice({
       .addCase(getOrders.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.error.message ?? 'Ошибка загрузки заказов';
+      })
+      .addCase(getOrderByNumber.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(getOrderByNumber.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.currentOrder = action.payload;
+      })
+      .addCase(getOrderByNumber.rejected, (state, action) => {
+        state.isLoading = false;
+        state.currentOrder = null;
+        state.error = action.error.message ?? 'Ошибка загрузки заказа';
       });
   },
 });
 
-export const { clearOrder } = orderSlice.actions;
+export const { clearOrder, clearCurrentOrder } = orderSlice.actions;
 export const orderReducer = orderSlice.reducer;

@@ -5,6 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from '../../services/store';
 
 import type { TProtectedRouteProps } from './type';
+import type { Location } from 'react-router-dom';
 
 export const ProtectedRoute = ({
   children,
@@ -19,7 +20,8 @@ export const ProtectedRoute = ({
   }
 
   if (onlyUnAuth && user) {
-    return <Navigate to="/" replace />;
+    const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/';
+    return <Navigate to={from} replace />;
   }
 
   if (!onlyUnAuth && !user) {

@@ -1,26 +1,21 @@
-import { getOrderByNumberApi } from '@api';
-import { selectIngredients } from '@selectors';
+import { selectIngredients, selectCurrentOrder } from '@selectors';
+import { getOrderByNumber } from '@slices';
 import { Preloader, OrderInfoUI } from '@ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
-import { useSelector } from '../../services/store';
-
-import type { TOrder } from '@utils-types';
+import { useDispatch, useSelector } from '../../services/store';
 
 export const OrderInfo = (): React.JSX.Element => {
   const { number } = useParams<{ number: string }>();
+  const dispatch = useDispatch();
   const ingredients = useSelector(selectIngredients);
-  const [orderData, setOrderData] = useState<TOrder | null>(null);
+  const orderData = useSelector(selectCurrentOrder);
 
   useEffect(() => {
     if (!number) return;
-    void getOrderByNumberApi(Number(number))
-      .then((res) => {
-        setOrderData(res.orders[0] ?? null);
-      })
-      .catch(() => setOrderData(null));
-  }, [number]);
+    void dispatch(getOrderByNumber(Number(number)));
+  }, [dispatch, number]);
 
   const orderInfo = useMemo(() => {
     if (!orderData || !ingredients.length) return null;
